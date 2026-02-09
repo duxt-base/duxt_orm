@@ -1,0 +1,102 @@
+import 'package:duxt_orm/duxt_orm.dart';
+import 'package:test/test.dart';
+
+class TestUser extends Entity {
+  int? _id;
+  String? email;
+  String? name;
+
+  TestUser({int? id, this.email, this.name}) : _id = id;
+
+  @override
+  dynamic get id => _id;
+
+  @override
+  set id(dynamic value) => _id = value as int?;
+
+  @override
+  Map<String, dynamic> toMap() => {
+        'email': email,
+        'name': name,
+      };
+
+  factory TestUser.fromRow(Map<String, dynamic> row) => TestUser(
+        id: row['id'] as int?,
+        email: row['email'] as String?,
+        name: row['name'] as String?,
+      );
+
+  static void register() {
+    Entity.registerModel<TestUser>(
+      TestUser.fromRow,
+      schema: {
+        'id': Column.integer().primaryKey().autoIncrement(),
+        'email': Column.string(255).unique().notNull(),
+        'name': Column.string(100).notNull(),
+      },
+    );
+  }
+}
+
+void main() {
+  group('Schema', () {
+    test('Column.integer() creates integer column', () {
+      final column = Column.integer();
+      expect(column.type, equals('INTEGER'));
+    });
+
+    test('Column.string() creates string column with length', () {
+      final column = Column.string(255);
+      expect(column.type, equals('VARCHAR'));
+      expect(column.length, equals(255));
+    });
+
+    test('Column modifiers work correctly', () {
+      final column = Column.integer().primaryKey().autoIncrement().notNull();
+      expect(column.isPrimaryKey, isTrue);
+      expect(column.isAutoIncrement, isTrue);
+      expect(column.isNullable, isFalse);
+    });
+
+    test('Column.boolean() with default value', () {
+      final column = Column.boolean().defaultValue(true);
+      expect(column.type, equals('BOOLEAN'));
+    });
+
+    test('Column.dateTime() is nullable by default', () {
+      final column = Column.dateTime();
+      expect(column.type, equals('TIMESTAMP'));
+      expect(column.isNullable, isTrue);
+    });
+
+    test('Column.references() creates foreign key column', () {
+      final column = Column.integer().references('users');
+      expect(column.type, equals('INTEGER'));
+    });
+  });
+
+  group('Model registration', () {
+    test('registers model with schema', () {
+      TestUser.register();
+      // Model should be registered without throwing
+      expect(true, isTrue);
+    });
+  });
+
+  group('Entity', () {
+    test('toMap returns correct map', () {
+      final user = TestUser(email: 'test@example.com', name: 'Test');
+      final map = user.toMap();
+      expect(map['email'], equals('test@example.com'));
+      expect(map['name'], equals('Test'));
+    });
+
+    test('fromRow creates model from map', () {
+      final row = {'id': 1, 'email': 'test@example.com', 'name': 'Test'};
+      final user = TestUser.fromRow(row);
+      expect(user.id, equals(1));
+      expect(user.email, equals('test@example.com'));
+      expect(user.name, equals('Test'));
+    });
+  });
+}
