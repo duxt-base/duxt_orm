@@ -1,3 +1,13 @@
+## 0.4.0
+
+### Added
+- **Auto column migrations** - `migrate()` now adds new columns to existing tables automatically
+  - Compares schema definition against existing table columns
+  - Runs `ALTER TABLE ADD COLUMN` for any missing columns
+  - Existing columns are never modified or dropped
+  - Driver-specific column introspection (PRAGMA for SQLite, information_schema for PostgreSQL/MySQL)
+  - Gracefully handles constraint incompatibilities (e.g., SQLite NOT NULL without DEFAULT)
+
 ## 0.3.1
 
 ### Fixed

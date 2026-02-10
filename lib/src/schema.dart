@@ -310,12 +310,37 @@ class Migrator {
   }
 
   /// Migrate a single table.
+  ///
+  /// Creates the table if it doesn't exist, then adds any columns
+  /// from the schema that are missing in the existing table.
+  /// Existing columns are never modified or dropped.
   Future<void> _migrateTable(Schema schema) async {
     final driver = _adapter.driver;
 
     // Create table if not exists
     final createSql = schema.createTableSql(driver);
     await _adapter.query(createSql);
+
+    // Add missing columns to existing tables
+    final existingColumns = await _getExistingColumns(schema.table);
+    if (existingColumns.isNotEmpty) {
+      final escapedTable = _adapter.escapeId(schema.table);
+      for (final entry in schema.columns.entries) {
+        if (!existingColumns.contains(entry.key)) {
+          final columnSql = entry.value.toSql(entry.key, driver);
+          try {
+            await _adapter.query(
+              'ALTER TABLE $escapedTable ADD COLUMN $columnSql',
+            );
+          } catch (e) {
+            // Column might have constraints incompatible with ALTER
+            // (e.g., SQLite doesn't allow NOT NULL without DEFAULT)
+            print('[migrate] Could not add column "${entry.key}" '
+                'to "${ schema.table}": $e');
+          }
+        }
+      }
+    }
 
     // Create indexes
     for (final indexSql in schema.createIndexSql(driver)) {
@@ -324,6 +349,35 @@ class Migrator {
       } catch (_) {
         // Index might already exist
       }
+    }
+  }
+
+  /// Get the set of column names that already exist in a table.
+  Future<Set<String>> _getExistingColumns(String table) async {
+    final driver = _adapter.driver;
+    try {
+      if (driver == 'sqlite') {
+        DatabaseAdapter.validateIdentifier(table);
+        final result = await _adapter.query('PRAGMA table_info("$table")');
+        return result.rows.map((r) => r['name'] as String).toSet();
+      } else if (driver == 'postgres') {
+        final result = await _adapter.query(
+          'SELECT column_name FROM information_schema.columns '
+          'WHERE table_name = \$1',
+          [table],
+        );
+        return result.rows.map((r) => r['column_name'] as String).toSet();
+      } else {
+        // MySQL
+        final result = await _adapter.query(
+          'SELECT column_name FROM information_schema.columns '
+          'WHERE table_name = ?',
+          [table],
+        );
+        return result.rows.map((r) => r['column_name'] as String).toSet();
+      }
+    } catch (_) {
+      return {};
     }
   }
 
