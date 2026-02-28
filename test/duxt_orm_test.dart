@@ -73,6 +73,17 @@ void main() {
       final column = Column.integer().references('users');
       expect(column.type, equals('INTEGER'));
     });
+
+    test('autoIncrement uses AUTOINCREMENT only for sqlite', () {
+      final column = Column.integer().primaryKey().autoIncrement();
+      final sqliteSql = column.toSql('id', 'sqlite');
+      final mysqlSql = column.toSql('id', 'mysql');
+      final postgresSql = column.toSql('id', 'postgres');
+
+      expect(sqliteSql, contains('AUTOINCREMENT'));
+      expect(mysqlSql, isNot(contains('AUTOINCREMENT')));
+      expect(postgresSql, isNot(contains('AUTOINCREMENT')));
+    });
   });
 
   group('Model registration', () {

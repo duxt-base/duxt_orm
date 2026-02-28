@@ -142,7 +142,7 @@ class Column {
     if (_primaryKey) {
       buffer.write(' PRIMARY KEY');
       if (_autoIncrement) {
-        buffer.write(driver == 'postgres' ? '' : ' AUTOINCREMENT');
+        buffer.write(driver == 'sqlite' ? ' AUTOINCREMENT' : '');
       }
     }
 
