@@ -44,9 +44,9 @@ abstract class Relation<T extends Entity> {
 ///
 /// Example: A Category has many Posts.
 /// ```dart
-/// Entity.registerRelation<Category>(
+/// Entity.registerRelation[Category](
 ///   'posts',
-///   HasMany<Post>(foreignKey: 'category_id'),
+///   HasMany[Post](foreignKey: 'category_id'),
 /// );
 /// ```
 class HasMany<T extends Entity> extends Relation<T> {
@@ -65,9 +65,9 @@ class HasMany<T extends Entity> extends Relation<T> {
 ///
 /// Example: A Post belongs to a Category.
 /// ```dart
-/// Entity.registerRelation<Post>(
+/// Entity.registerRelation[Post](
 ///   'category',
-///   BelongsTo<Category>(foreignKey: 'category_id'),
+///   BelongsTo[Category](foreignKey: 'category_id'),
 /// );
 /// ```
 class BelongsTo<T extends Entity> extends Relation<T> {
@@ -86,9 +86,9 @@ class BelongsTo<T extends Entity> extends Relation<T> {
 ///
 /// Example: A User has one Profile.
 /// ```dart
-/// Entity.registerRelation<User>(
+/// Entity.registerRelation[User](
 ///   'profile',
-///   HasOne<Profile>(foreignKey: 'user_id'),
+///   HasOne[Profile](foreignKey: 'user_id'),
 /// );
 /// ```
 class HasOne<T extends Entity> extends Relation<T> {
@@ -107,9 +107,9 @@ class HasOne<T extends Entity> extends Relation<T> {
 ///
 /// Example: A Post has many Tags through post_tags pivot table.
 /// ```dart
-/// Entity.registerRelation<Post>(
+/// Entity.registerRelation[Post](
 ///   'tags',
-///   BelongsToMany<Tag>(
+///   BelongsToMany[Tag](
 ///     pivotTable: 'post_tags',
 ///     foreignPivotKey: 'post_id',
 ///     relatedPivotKey: 'tag_id',

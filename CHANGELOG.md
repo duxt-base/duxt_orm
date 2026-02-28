@@ -1,3 +1,14 @@
+## 0.4.1
+
+### Fixed
+- **MySQL AUTOINCREMENT syntax error** - `toSql()` no longer appends SQLite's `AUTOINCREMENT` keyword for MySQL drivers, which already use `AUTO_INCREMENT` via `_sqlType()`
+
+### Added
+- **Per-model timestamp control** - `registerModel()` now accepts `timestamps` and `updatedAt` parameters
+  - `timestamps: false` — disables both `created_at` and `updated_at` auto-setting
+  - `updatedAt: false` — disables only `updated_at`, keeps `created_at`
+  - Useful for write-once entities like sessions, auth codes, and one-time tokens
+
 ## 0.4.0
 
 ### Added

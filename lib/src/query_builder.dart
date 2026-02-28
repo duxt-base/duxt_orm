@@ -87,7 +87,7 @@ class QueryBuilder<T extends Entity> {
   /// Eager load relations.
   ///
   /// ```dart
-  /// final posts = await Model.query<Post>()
+  /// final posts = await Model.query[Post]()
   ///     .include(['category', 'comments'])
   ///     .get();
   ///

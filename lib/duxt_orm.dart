@@ -27,7 +27,7 @@
 ///     name: row['name'] as String?,
 ///   );
 ///
-///   static void register() => Entity.registerModel<User>(User.fromRow, schema: {
+///   static void register() => Entity.registerModel[User](User.fromRow, schema: {
 ///     'id': Column.integer().primaryKey().autoIncrement(),
 ///     'email': Column.string(255).unique().notNull(),
 ///     'name': Column.string(100).notNull(),
@@ -39,8 +39,8 @@
 /// await DuxtOrm.init(DuxtConfig.database);
 /// await DuxtOrm.migrate();
 ///
-/// // 3. Use Model<T> for queries - Rails-like syntax!
-/// final users = Model<User>();
+/// // 3. Use Model[T] for queries - Rails-like syntax!
+/// final users = Model[User]();
 ///
 /// final all = await users.all();
 /// final user = await users.find(1);
@@ -48,10 +48,10 @@
 /// await users.create({'email': 'test@example.com', 'name': 'Test'});
 /// ```
 ///
-/// ## Model<T> Query API
+/// ## Model[T] Query API
 ///
 /// ```dart
-/// final posts = Model<Post>();
+/// final posts = Model[Post]();
 ///
 /// // CRUD
 /// await posts.all();
@@ -72,16 +72,16 @@
 /// ```dart
 /// class Post extends Entity {
 ///   int? categoryId;
-///   Category? get category => getRelation<Category>('category');
+///   Category? get category => getRelation[Category]('category');
 ///
 ///   static void register() {
-///     Entity.registerModel<Post>(Post.fromRow, schema: {...});
-///     Entity.registerRelation<Post>('category', BelongsTo<Category>(foreignKey: 'category_id'));
+///     Entity.registerModel[Post](Post.fromRow, schema: {...});
+///     Entity.registerRelation[Post]('category', BelongsTo[Category](foreignKey: 'category_id'));
 ///   }
 /// }
 ///
 /// // Eager load relations
-/// final posts = await Model<Post>().include(['category']).get();
+/// final posts = await Model[Post]().include(['category']).get();
 /// print(posts.first.category?.name);
 /// ```
 library duxt_orm;

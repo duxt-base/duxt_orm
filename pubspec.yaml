@@ -1,6 +1,6 @@
 name: duxt_orm
 description: ActiveRecord-style ORM for Dart. Supports PostgreSQL, MySQL, and SQLite with auto-migrations, query builder, and schema definitions.
-version: 0.4.0
+version: 0.4.1
 homepage: https://duxt.dev
 repository: https://github.com/duxt-base/duxt_orm
 issue_tracker: https://github.com/duxt-base/duxt_orm/issues

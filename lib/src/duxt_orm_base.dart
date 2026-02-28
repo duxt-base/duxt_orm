@@ -118,7 +118,7 @@ class DuxtOrm {
   ///
   /// ```dart
   /// // Register models with schema
-  /// Entity.registerModel<User>(
+  /// Entity.registerModel[User](
   ///   User.fromRow,
   ///   schema: {
   ///     'id': Column.integer().primaryKey().autoIncrement(),

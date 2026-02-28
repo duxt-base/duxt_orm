@@ -48,7 +48,7 @@ enum ColumnType {
 ///
 /// ```dart
 /// // Create a query interface
-/// final posts = Model<Post>();
+/// final posts = Model[Post]();
 ///
 /// // Use it for all queries
 /// final all = await posts.all();
@@ -71,7 +71,7 @@ class Model<T extends Entity> {
   ///
   /// Example:
   /// ```dart
-  /// final post = await Model<Post>().include(['author', 'category']).find(1);
+  /// final post = await Model[Post]().include(['author', 'category']).find(1);
   /// print(post.author?.name);
   /// ```
   QueryBuilder<T> include(List<String> relations) {
@@ -154,14 +154,14 @@ class Model<T extends Entity> {
 ///   );
 ///
 ///   // Required: register the model (call once at startup)
-///   static void register() => Entity.registerModel<User>(User.fromRow);
+///   static void register() => Entity.registerModel[User](User.fromRow);
 /// }
 ///
 /// // At startup:
 /// User.register();
 ///
-/// // Usage with Model<T>:
-/// final users = Model<User>();
+/// // Usage with Model[T]:
+/// final users = Model[User]();
 /// final all = await users.all();
 /// final user = await users.find(1);
 /// final admins = await users.where('role', 'admin').get();
@@ -214,7 +214,7 @@ abstract class Entity {
   ///
   /// Call this once at startup for each model:
   /// ```dart
-  /// Entity.registerModel<User>(
+  /// Entity.registerModel[User](
   ///   User.fromRow,
   ///   schema: {
   ///     'id': Column.integer().primaryKey().autoIncrement(),
@@ -261,13 +261,13 @@ abstract class Entity {
   /// Register a relation for a model type.
   ///
   /// ```dart
-  /// Entity.registerRelation<Post>(
+  /// Entity.registerRelation[Post](
   ///   'category',
-  ///   BelongsTo<Category>(foreignKey: 'category_id'),
+  ///   BelongsTo[Category](foreignKey: 'category_id'),
   /// );
-  /// Entity.registerRelation<Post>(
+  /// Entity.registerRelation[Post](
   ///   'comments',
-  ///   HasMany<Comment>(foreignKey: 'post_id'),
+  ///   HasMany[Comment](foreignKey: 'post_id'),
   /// );
   /// ```
   static void registerRelation<T extends Entity>(
@@ -395,8 +395,8 @@ abstract class Entity {
   ///
   /// ```dart
   /// // In your model:
-  /// Category? get category => getRelation<Category>('category');
-  /// List<Comment> get comments => getRelation<List<Comment>>('comments') ?? [];
+  /// Category? get category => getRelation[Category]('category');
+  /// List[Comment] get comments => getRelation[List[Comment]]('comments') ?? [];
   /// ```
   T? getRelation<T>(String name) => _loadedRelations[name] as T?;
 
