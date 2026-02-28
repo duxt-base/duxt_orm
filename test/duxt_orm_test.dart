@@ -38,6 +38,70 @@ class TestUser extends Entity {
   }
 }
 
+class TestSession extends Entity {
+  int? _id;
+  String? token;
+
+  TestSession({int? id, this.token}) : _id = id;
+
+  @override
+  dynamic get id => _id;
+
+  @override
+  set id(dynamic value) => _id = value as int?;
+
+  @override
+  Map<String, dynamic> toMap() => {'token': token};
+
+  factory TestSession.fromRow(Map<String, dynamic> row) => TestSession(
+        id: row['id'] as int?,
+        token: row['token'] as String?,
+      );
+
+  static void register() {
+    Entity.registerModel<TestSession>(
+      TestSession.fromRow,
+      schema: {
+        'id': Column.integer().primaryKey().autoIncrement(),
+        'token': Column.string(255).notNull(),
+      },
+      timestamps: false,
+    );
+  }
+}
+
+class TestAuditLog extends Entity {
+  int? _id;
+  String? action;
+
+  TestAuditLog({int? id, this.action}) : _id = id;
+
+  @override
+  dynamic get id => _id;
+
+  @override
+  set id(dynamic value) => _id = value as int?;
+
+  @override
+  Map<String, dynamic> toMap() => {'action': action};
+
+  factory TestAuditLog.fromRow(Map<String, dynamic> row) => TestAuditLog(
+        id: row['id'] as int?,
+        action: row['action'] as String?,
+      );
+
+  static void register() {
+    Entity.registerModel<TestAuditLog>(
+      TestAuditLog.fromRow,
+      schema: {
+        'id': Column.integer().primaryKey().autoIncrement(),
+        'action': Column.string(255).notNull(),
+      },
+      updatedAt: false,
+    );
+  }
+}
+
 void main() {
   group('Schema', () {
     test('Column.integer() creates integer column', () {
@@ -91,6 +155,29 @@ void main() {
       TestUser.register();
       // Model should be registered without throwing
       expect(true, isTrue);
+    });
+  });
+
+  group('Timestamps', () {
+    test('timestamps enabled by default', () {
+      TestUser.register();
+      final user = TestUser(email: 'a@b.com', name: 'A');
+      expect(user.timestamps, isTrue);
+      expect(user.updatedAt, isTrue);
+    });
+
+    test('timestamps: false disables both created_at and updated_at', () {
+      TestSession.register();
+      final session = TestSession(token: 'abc');
+      expect(session.timestamps, isFalse);
+      expect(session.updatedAt, isFalse);
+    });
+
+    test('updatedAt: false disables only updated_at, keeps created_at', () {
+      TestAuditLog.register();
+      final log = TestAuditLog(action: 'login');
+      expect(log.timestamps, isTrue);
+      expect(log.updatedAt, isFalse);
     });
   });
 

@@ -188,6 +188,12 @@ abstract class Entity {
   /// Tracks which model types have soft deletes enabled.
   static final Set<String> _softDeleteTypes = {};
 
+  /// Tracks which model types have timestamps disabled.
+  static final Set<String> _noTimestampTypes = {};
+
+  /// Tracks which model types have updated_at disabled.
+  static final Set<String> _noUpdatedAtTypes = {};
+
   /// Register the database adapter.
   static void setAdapter(DatabaseAdapter adapter) {
     _adapter = adapter;
@@ -222,6 +228,8 @@ abstract class Entity {
     String? tableName,
     Map<String, Column>? schema,
     bool softDeletes = true,
+    bool timestamps = true,
+    bool updatedAt = true,
   }) {
     final typeName = T.toString();
     _registry[typeName] = fromRow;
@@ -230,6 +238,12 @@ abstract class Entity {
     }
     if (softDeletes) {
       _softDeleteTypes.add(typeName);
+    }
+    if (!timestamps) {
+      _noTimestampTypes.add(typeName);
+    }
+    if (!updatedAt) {
+      _noUpdatedAtTypes.add(typeName);
     }
     if (schema != null) {
       // Auto-inject deleted_at column for soft deletes if not already defined
@@ -345,7 +359,12 @@ abstract class Entity {
   set id(dynamic value);
 
   /// Whether timestamps are enabled.
-  bool get timestamps => true;
+  bool get timestamps =>
+      !_noTimestampTypes.contains(runtimeType.toString());
+
+  /// Whether updated_at is auto-set on save.
+  bool get updatedAt =>
+      timestamps && !_noUpdatedAtTypes.contains(runtimeType.toString());
 
   /// Whether soft deletes are enabled for this model.
   /// Defaults to true. Override to return false to disable.
@@ -412,9 +431,11 @@ abstract class Entity {
     final data = _prepareData(toMap());
 
     if (timestamps) {
-      data['updated_at'] = DateTime.now().toIso8601String();
       if (isNew) {
         data['created_at'] = DateTime.now().toIso8601String();
+      }
+      if (updatedAt) {
+        data['updated_at'] = DateTime.now().toIso8601String();
       }
     }
 
